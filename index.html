@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+  <title>Robot Kolam Controller — Praktikum MQTT</title>
+  <meta name="theme-color" content="#bfe8f5" />
+  <meta name="description" content="Halaman controller mobile robot via MQTT broker, bahan praktikum deploy web + IoT." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ======================= LATAR KOLAM (hiasan) ======================= -->
+  <div class="scene" aria-hidden="true">
+    <svg width="0" height="0" class="defs">
+      <symbol id="duck" viewBox="0 0 120 90">
+        <ellipse cx="60" cy="78" rx="50" ry="7" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3"/>
+        <path d="M14 52 Q4 40 10 34 Q20 44 34 44 Q55 38 74 46 Q96 52 96 62 Q92 80 58 80 Q22 80 14 52Z" fill="currentColor"/>
+        <path d="M38 56 Q58 48 76 58 Q62 74 44 68 Q36 64 38 56Z" fill="#000" opacity=".12"/>
+        <circle cx="86" cy="34" r="18" fill="currentColor"/>
+        <path d="M100 34 Q118 34 116 41 Q108 46 98 42Z" fill="#f08a24"/>
+        <circle cx="91" cy="30" r="3.2" fill="#23302a"/>
+      </symbol>
+      <symbol id="pad" viewBox="0 0 100 44">
+        <path d="M50 22 L94 12 C104 30 82 43 50 43 C22 43 2 34 2 22 C2 10 22 2 50 2 C68 2 82 5 90 9Z" fill="#4f9e4a"/>
+        <path d="M50 22 L10 20 M50 22 L28 38 M50 22 L66 39 M50 22 L40 5" stroke="#8fcf74" stroke-width="1.6" fill="none"/>
+      </symbol>
+      <symbol id="reeds" viewBox="0 0 120 200">
+        <g stroke="#4c7f37" stroke-width="5" fill="none" stroke-linecap="round">
+          <path d="M30 200 Q28 120 36 40"/><path d="M62 200 Q66 130 60 70"/><path d="M88 200 Q86 140 96 90"/>
+          <path d="M45 200 Q40 140 6 100"/><path d="M75 200 Q84 160 116 130"/>
+        </g>
+        <g fill="#8a5a2b">
+          <rect x="30" y="34" width="12" height="42" rx="6"/><rect x="54" y="66" width="12" height="38" rx="6"/><rect x="89" y="86" width="11" height="34" rx="5"/>
+        </g>
+      </symbol>
+    </svg>
+
+    <div class="sun"></div>
+    <div class="cloud cloud-a"></div>
+    <div class="cloud cloud-b"></div>
+    <div class="hill hill-back"></div>
+    <div class="hill hill-front"></div>
+    <div class="water"></div>
+
+    <svg class="reeds reeds-left" viewBox="0 0 120 200"><use href="#reeds"/></svg>
+    <svg class="reeds reeds-right" viewBox="0 0 120 200"><use href="#reeds"/></svg>
+    <svg class="pad pad-a" viewBox="0 0 100 44"><use href="#pad"/></svg>
+    <svg class="pad pad-b" viewBox="0 0 100 44"><use href="#pad"/></svg>
+    <svg class="pad pad-c" viewBox="0 0 100 44"><use href="#pad"/></svg>
+    <svg class="pad pad-d" viewBox="0 0 100 44"><use href="#pad"/></svg>
+    <svg class="duck duck-a" viewBox="0 0 120 90"><use href="#duck"/></svg>
+    <svg class="duck duck-b" viewBox="0 0 120 90"><use href="#duck"/></svg>
+    <svg class="duck duck-c" viewBox="0 0 120 90"><use href="#duck"/></svg>
+    <svg class="duck duckling-a" viewBox="0 0 120 90"><use href="#duck"/></svg>
+    <svg class="duck duckling-b" viewBox="0 0 120 90"><use href="#duck"/></svg>
+
+    <!-- katak -->
+    <svg class="frog" viewBox="0 0 80 60">
+      <ellipse cx="40" cy="40" rx="30" ry="18" fill="#6cbb45"/>
+      <circle cx="27" cy="20" r="11" fill="#6cbb45"/><circle cx="53" cy="20" r="11" fill="#6cbb45"/>
+      <circle cx="27" cy="19" r="6" fill="#fff"/><circle cx="53" cy="19" r="6" fill="#fff"/>
+      <circle cx="28" cy="20" r="3" fill="#23302a"/><circle cx="52" cy="20" r="3" fill="#23302a"/>
+      <path d="M28 40 Q40 49 52 40" stroke="#2f5d22" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    </svg>
+
+    <!-- ikan -->
+    <svg class="fish" viewBox="0 0 70 40">
+      <path d="M4 20 Q26 0 48 20 Q26 40 4 20Z M46 20 L66 7 L62 20 L66 33Z" fill="#f4873a"/>
+      <circle cx="17" cy="17" r="3" fill="#23302a"/>
+    </svg>
+
+    <!-- capung -->
+    <svg class="dragonfly" viewBox="0 0 80 50">
+      <g fill="#fff" opacity=".8">
+        <ellipse cx="34" cy="14" rx="7" ry="14" transform="rotate(-28 34 14)"/>
+        <ellipse cx="50" cy="14" rx="7" ry="14" transform="rotate(28 50 14)"/>
+      </g>
+      <path d="M6 28 L52 25" stroke="#1f8a9e" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="56" cy="25" r="7" fill="#1f8a9e"/>
+    </svg>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1><span aria-hidden="true">🦆</span> Robot Kolam Controller <span aria-hidden="true">🪷</span></h1>
+      <p>Praktikum: Deploy Web Controller + Koneksi Broker MQTT ke Device IoT</p>
+      <div class="status-row" role="status">
+        <span id="connBadge" class="badge badge-off">● Terputus</span>
+        <span id="deviceBadge" class="badge badge-neutral">Device: —</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ======================= PANEL KONEKSI ======================= -->
+    <section class="panel" id="connectionPanel">
+      <h2><span aria-hidden="true">🐸</span> Koneksi ke Broker MQTT</h2>
+      <p class="muted">
+        Isi data broker MQTT milikmu sendiri (dibuat lewat EMQX Cloud, lihat modul
+        "Deploy Halaman Web Controller ke Server &amp; Menghubungkan MQTT Broker ke
+        IoT Device"). Data ini TIDAK dikirim ke mana pun selain langsung ke broker —
+        tidak ada server perantara pada halaman ini.
+      </p>
+
+      <form id="connectForm" autocomplete="off">
+        <div class="field">
+          <label for="brokerHost">Host Broker</label>
+          <input
+            type="text"
+            id="brokerHost"
+            placeholder="contoh: xxxxxxxx.ala.ap-southeast-1.emqxsl.com"
+            required
+          />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="brokerPort">Port WebSocket (WSS)</label>
+            <input type="text" id="brokerPort" placeholder="8084" value="8084" required />
+          </div>
+          <div class="field">
+            <label for="deviceId">Device ID</label>
+            <input type="text" id="deviceId" placeholder="contoh: mr-xxxxxxxxxx" required />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="mqttUsername">Username</label>
+            <input type="text" id="mqttUsername" placeholder="username broker" required />
+          </div>
+          <div class="field">
+            <label for="mqttPassword">Password</label>
+            <input type="password" id="mqttPassword" placeholder="password broker" required />
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="rememberMe" />
+          Ingat data ini di browser ini (localStorage) — jangan dicentang di komputer bersama/lab umum.
+        </label>
+
+        <div class="button-row">
+          <button type="submit" id="connectBtn" class="primary">Hubungkan</button>
+          <button type="button" id="disconnectBtn" class="secondary" disabled>Putuskan</button>
+        </div>
+      </form>
+
+    </section>
+
+    <!-- ======================= PANEL KENDALI ======================= -->
+    <section class="panel" id="controlPanel" aria-label="Kendali robot">
+      <div class="speed-row">
+        <label for="speedRange">Kecepatan PWM: <output id="speedValue">150</output> / 255</label>
+        <input type="range" id="speedRange" min="0" max="255" value="150" />
+      </div>
+
+      <div class="dpad" id="dpad">
+        <button class="dpad-btn dpad-up" data-dir="F" aria-label="Maju">▲<span>Maju</span></button>
+        <button class="dpad-btn dpad-left" data-dir="L" aria-label="Kiri">◀<span>Kiri</span></button>
+        <button class="dpad-btn dpad-stop" data-dir="S" aria-label="Stop">■<span>Stop</span></button>
+        <button class="dpad-btn dpad-right" data-dir="R" aria-label="Kanan">▶<span>Kanan</span></button>
+        <button class="dpad-btn dpad-down" data-dir="B" aria-label="Mundur">▼<span>Mundur</span></button>
+      </div>
+
+      <p class="hint">
+        Tekan &amp; tahan tombol arah untuk bergerak, lepas untuk berhenti otomatis
+        (meniru watchdog <code>CMD_TIMEOUT_MS</code> pada firmware ESP32). Bisa juga
+        pakai tombol panah keyboard + Spasi (berhenti) setelah halaman ini di-klik.
+      </p>
+    </section>
+
+    <!-- ======================= PANEL LOG ======================= -->
+    <section class="panel" id="logPanel">
+      <h2><span aria-hidden="true">🍃</span> Catatan Tepi Kolam (Log)</h2>
+      <div id="logBox" class="log-box" aria-live="polite"></div>
+      <button type="button" id="clearLogBtn" class="secondary small">Bersihkan Log</button>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>
+      Bahan praktikum — Mata Kuliah Pengantar Robotika. Protokol topic:
+      <code>mf/&lt;deviceId&gt;/cmd</code> (perintah) &amp;
+      <code>mf/&lt;deviceId&gt;/status</code> (balasan/status online-offline).
+    </p>
+  </footer>
+
+  <script src="https://unpkg.com/mqtt@5/dist/mqtt.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
